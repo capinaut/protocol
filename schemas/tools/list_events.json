@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/tools/list_events.json",
+  "title": "list_events",
+  "description": "The Event stream of one Region, in order. Callers filter against their own Coverage locally; the provider never learns it.",
+  "x-capinaut": {
+    "core": false,
+    "capability": "events"
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "region": {
+        "type": "string",
+        "minLength": 1
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Position marker from a previous call; omit to start from now."
+      },
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "region"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "position",
+            "kind",
+            "recorded_at",
+            "backfill",
+            "source"
+          ],
+          "properties": {
+            "position": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque, strictly increasing within the Region."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "filing",
+                "price_eod",
+                "fx",
+                "corporate_action",
+                "other"
+              ]
+            },
+            "issuer_id": {
+              "type": "string"
+            },
+            "listing_id": {
+              "type": "string"
+            },
+            "document_id": {
+              "type": "string"
+            },
+            "occurred_at": {
+              "type": "string"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "backfill": {
+              "type": "boolean",
+              "description": "True for historical loads; monitoring usually skips these."
+            },
+            "title": {
+              "type": "string"
+            },
+            "source": {
+              "$ref": "../common.json#/$defs/Source"
+            }
+          }
+        }
+      },
+      "next_cursor": {
+        "type": "string",
+        "description": "Position marker to resume from. Always present, even when no events."
+      },
+      "usage": {
+        "$ref": "../common.json#/$defs/Usage"
+      }
+    },
+    "required": [
+      "events",
+      "next_cursor"
+    ]
+  }
+}

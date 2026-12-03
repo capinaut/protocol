@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/tools/get_fx.json",
+  "title": "get_fx",
+  "description": "Reference FX rates. The only sanctioned way to convert currencies; a converted figure is origin computed.",
+  "x-capinaut": {
+    "core": false,
+    "capability": "prices"
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "base": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "quote": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "from": {
+        "type": "string",
+        "format": "date"
+      },
+      "to": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "required": [
+      "base",
+      "quote"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "date",
+            "base",
+            "quote",
+            "rate",
+            "source"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "base": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string"
+            },
+            "rate": {
+              "$ref": "../common.json#/$defs/Decimal"
+            },
+            "source": {
+              "$ref": "../common.json#/$defs/Source"
+            }
+          }
+        }
+      },
+      "usage": {
+        "$ref": "../common.json#/$defs/Usage"
+      }
+    },
+    "required": [
+      "rates"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/tools/get_prices.json",
+  "title": "get_prices",
+  "description": "End-of-day prices for one Listing, in its trading currency.",
+  "x-capinaut": {
+    "core": false,
+    "capability": "prices"
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "listing_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "from": {
+        "type": "string",
+        "format": "date"
+      },
+      "to": {
+        "type": "string",
+        "format": "date"
+      },
+      "cursor": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "listing_id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "listing": {
+        "$ref": "../common.json#/$defs/ListingRef"
+      },
+      "prices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "date",
+            "close",
+            "price_type",
+            "source"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "close": {
+              "$ref": "../common.json#/$defs/Value"
+            },
+            "open": {
+              "$ref": "../common.json#/$defs/Value"
+            },
+            "high": {
+              "$ref": "../common.json#/$defs/Value"
+            },
+            "low": {
+              "$ref": "../common.json#/$defs/Value"
+            },
+            "volume": {
+              "$ref": "../common.json#/$defs/Value"
+            },
+            "price_type": {
+              "type": "string",
+              "enum": [
+                "close",
+                "last_trade",
+                "average_trade",
+                "clean_trade",
+                "clean_snapshot"
+              ]
+            },
+            "source": {
+              "$ref": "../common.json#/$defs/Source"
+            }
+          }
+        }
+      },
+      "next_cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Pass back as cursor for the next page; null when done."
+      },
+      "usage": {
+        "$ref": "../common.json#/$defs/Usage"
+      }
+    },
+    "required": [
+      "listing",
+      "prices",
+      "next_cursor"
+    ]
+  }
+}

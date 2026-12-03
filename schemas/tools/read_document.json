@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/tools/read_document.json",
+  "title": "read_document",
+  "description": "Read a document by page or section, or open the exact spot a locator points to.",
+  "x-capinaut": {
+    "core": true
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "locator": {
+        "$ref": "../common.json#/$defs/Locator"
+      },
+      "cursor": {
+        "type": "string"
+      },
+      "max_chars": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "document_id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "object",
+        "required": [
+          "document_id",
+          "title"
+        ],
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuer_id": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "filed_at": {
+            "type": "string"
+          }
+        }
+      },
+      "text": {
+        "type": "string"
+      },
+      "translation": {
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "$ref": "../common.json#/$defs/Source"
+          }
+        }
+      },
+      "source": {
+        "$ref": "../common.json#/$defs/Source"
+      },
+      "next_cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Pass back as cursor for the next page; null when done."
+      },
+      "usage": {
+        "$ref": "../common.json#/$defs/Usage"
+      }
+    },
+    "required": [
+      "document",
+      "text",
+      "source",
+      "next_cursor"
+    ]
+  }
+}

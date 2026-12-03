@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/tools/get_issuer.json",
+  "title": "get_issuer",
+  "description": "Details of one Issuer, with its Listings and identifiers.",
+  "x-capinaut": {
+    "core": true
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "issuer_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "issuer_id"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "issuer": {
+        "allOf": [
+          {
+            "$ref": "../common.json#/$defs/IssuerRef"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "legal_name": {
+                "type": "string"
+              },
+              "local_name": {
+                "type": "string"
+              },
+              "sector": {
+                "type": "string"
+              },
+              "website": {
+                "type": "string",
+                "format": "uri"
+              },
+              "fiscal_year_end": {
+                "type": "string",
+                "pattern": "^\\d{2}-\\d{2}$"
+              },
+              "reporting_currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "listings": {
+                "type": "array",
+                "items": {
+                  "$ref": "../common.json#/$defs/ListingRef"
+                }
+              }
+            },
+            "required": [
+              "listings"
+            ]
+          }
+        ]
+      },
+      "source": {
+        "$ref": "../common.json#/$defs/Source"
+      },
+      "usage": {
+        "$ref": "../common.json#/$defs/Usage"
+      }
+    },
+    "required": [
+      "issuer",
+      "source"
+    ]
+  }
+}

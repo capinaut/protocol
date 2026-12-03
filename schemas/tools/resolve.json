@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/tools/resolve.json",
+  "title": "resolve",
+  "description": "Resolve a company name or identifier to Issuers and their Listings.",
+  "x-capinaut": {
+    "core": true
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Free text: name, ticker or identifier."
+      },
+      "lei": {
+        "type": "string"
+      },
+      "isin": {
+        "type": "string"
+      },
+      "mic": {
+        "type": "string"
+      },
+      "ticker": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "issuer",
+            "listings",
+            "source"
+          ],
+          "properties": {
+            "issuer": {
+              "$ref": "../common.json#/$defs/IssuerRef"
+            },
+            "listings": {
+              "type": "array",
+              "items": {
+                "$ref": "../common.json#/$defs/ListingRef"
+              }
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "source": {
+              "$ref": "../common.json#/$defs/Source"
+            }
+          }
+        }
+      },
+      "usage": {
+        "$ref": "../common.json#/$defs/Usage"
+      }
+    },
+    "required": [
+      "matches"
+    ]
+  }
+}

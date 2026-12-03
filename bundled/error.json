@@ -1,0 +1,84 @@
+{
+  "$ref": "#/$defs/Error",
+  "$defs": {
+    "Error": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "not_entitled",
+                "not_found",
+                "unsupported_capability",
+                "rate_limited",
+                "invalid_argument",
+                "internal"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "region": {
+              "type": "string"
+            },
+            "subscribe_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "retry_after_seconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "capability": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "const": "not_entitled"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "region"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "retry_after_seconds"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

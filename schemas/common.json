@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capinaut.dev/protocol/0.1/common.json",
+  "title": "Capinaut Data Provider Protocol: shared definitions",
+  "$defs": {
+    "Decimal": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$",
+      "description": "A decimal number as a string, so no precision is lost in JSON."
+    },
+    "Identifiers": {
+      "type": "object",
+      "description": "Shared keys plus provider-specific ids.",
+      "properties": {
+        "lei": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{18}[0-9]{2}$"
+        },
+        "isin": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+        },
+        "mic": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{4}$"
+        },
+        "ticker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "e.g. {\"cik\": \"0000320193\"}"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IssuerRef": {
+      "type": "object",
+      "required": [
+        "issuer_id",
+        "name"
+      ],
+      "properties": {
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provider-scoped, stable id of the Issuer."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lei": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "identifiers": {
+          "$ref": "common.json#/$defs/Identifiers"
+        }
+      }
+    },
+    "ListingRef": {
+      "type": "object",
+      "required": [
+        "listing_id",
+        "issuer_id",
+        "mic",
+        "ticker"
+      ],
+      "properties": {
+        "listing_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provider-scoped, stable id of the Listing."
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mic": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{4}$"
+        },
+        "ticker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isin": {
+          "type": "string"
+        },
+        "trading_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "security_type": {
+          "type": "string",
+          "description": "e.g. ordinary_share, preferred_share, bond, warrant, fund_unit"
+        },
+        "identifiers": {
+          "$ref": "common.json#/$defs/Identifiers"
+        }
+      }
+    },
+    "Period": {
+      "type": "object",
+      "required": [
+        "start",
+        "end",
+        "label",
+        "cumulative"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "e.g. FY2025, H1 2026, Q3 2025"
+        },
+        "cumulative": {
+          "type": "boolean",
+          "description": "True when the value covers the whole period from its start (e.g. 9M year-to-date)."
+        },
+        "instant": {
+          "type": "boolean",
+          "description": "True for point-in-time values (balances); then start equals end."
+        }
+      }
+    },
+    "Value": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "scale"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "common.json#/$defs/Decimal"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "shares",
+            "pure",
+            "percent",
+            "per_share",
+            "count",
+            "other"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "Required when unit is currency or per_share."
+        },
+        "scale": {
+          "type": "integer",
+          "description": "Power of ten the value is reported in: 0 units, 3 thousands, 6 millions."
+        },
+        "unit_label": {
+          "type": "string",
+          "description": "Free text when unit is other."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "currency",
+                  "per_share"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "currency"
+            ]
+          }
+        }
+      ]
+    },
+    "Locator": {
+      "type": "object",
+      "description": "Where in a document. Use the finest granularity available.",
+      "minProperties": 1,
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "page_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "section": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "row": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "cell": {
+          "type": "string"
+        },
+        "char_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "char_end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunk_id": {
+          "type": "string"
+        }
+      }
+    },
+    "Licence": {
+      "type": "object",
+      "required": [
+        "redistribution"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "e.g. 'SEC public data', 'ECB reference rates', 'CEEWire subscription'"
+        },
+        "redistribution": {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "restricted",
+            "not_licensed",
+            "unknown"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "Origin": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "as_filed",
+            "extracted",
+            "computed",
+            "translated"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "description": "How it was produced: a model name (e.g. 'gemini-3.8-flash'), 'human', or a named algorithm. Required for extracted, computed and translated."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.json#/$defs/SourceRef"
+          },
+          "description": "Required for computed: what the figure was computed from."
+        },
+        "from_language": {
+          "type": "string"
+        },
+        "to_language": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "extracted",
+                  "computed",
+                  "translated"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "method"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "computed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "inputs"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "translated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "from_language",
+              "to_language"
+            ]
+          }
+        }
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "description": "A pointer to another sourced element (for computed inputs).",
+      "minProperties": 1,
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "common.json#/$defs/Locator"
+        },
+        "concept": {
+          "type": "string"
+        },
+        "period_label": {
+          "type": "string"
+        },
+        "listing_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "dataset": {
+          "type": "string"
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "description": "Required provenance on every fact, passage, price and rate.",
+      "required": [
+        "provider",
+        "as_of",
+        "licence",
+        "origin"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "document_id"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "dataset"
+          ]
+        }
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "dataset": {
+          "type": "string",
+          "description": "For feed data with no document (prices, FX): a dataset name."
+        },
+        "title": {
+          "type": "string"
+        },
+        "issuer_id": {
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "common.json#/$defs/Locator"
+        },
+        "filed_at": {
+          "type": "string",
+          "description": "Date or date-time the document was filed or published."
+        },
+        "period": {
+          "$ref": "common.json#/$defs/Period"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the provider last confirmed this value."
+        },
+        "language": {
+          "type": "string"
+        },
+        "licence": {
+          "$ref": "common.json#/$defs/Licence"
+        },
+        "origin": {
+          "$ref": "common.json#/$defs/Origin"
+        }
+      }
+    },
+    "Usage": {
+      "type": "object",
+      "description": "Optional budget information for the caller.",
+      "properties": {
+        "remaining": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "reset_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "PageRequest": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "not_entitled",
+                "not_found",
+                "unsupported_capability",
+                "rate_limited",
+                "invalid_argument",
+                "internal"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "region": {
+              "type": "string"
+            },
+            "subscribe_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "retry_after_seconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "capability": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "const": "not_entitled"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "region"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "retry_after_seconds"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
