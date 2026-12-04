@@ -4,7 +4,7 @@ An open contract, built on [MCP](https://modelcontextprotocol.io), for serving c
 
 Any vendor can implement it for its markets. The [Capinaut](https://capinaut.com) workspace, harnesses such as Claude Code and Codex, and any other MCP client can use a conforming provider directly.
 
-**Status: 0.1.0 draft.** The first implementations are [CEEWire](https://ceewire.com) (Central and Eastern Europe and Turkey) and Capinaut EDGAR (US SEC data). Breaking changes are still possible before 1.0.0.
+**Status: 0.1.0 draft.** The first implementations are [CEEWire](https://ceewire.com) (Central and Eastern Europe and Turkey) and Capinaut SEC (US SEC data). Breaking changes are still possible before 1.0.0.
 
 | | |
 |---|---|

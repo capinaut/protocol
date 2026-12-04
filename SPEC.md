@@ -1,6 +1,6 @@
 # Capinaut Data Provider Protocol
 
-**Version 0.1.0 (draft).** Status: draft for the first implementations (CEEWire, Capinaut EDGAR). Breaking changes are still possible before 1.0.0.
+**Version 0.1.0 (draft).** Status: draft for the first implementations (CEEWire, Capinaut SEC). Breaking changes are still possible before 1.0.0.
 
 The key words MUST, SHOULD and MAY are used as in RFC 2119.
 
